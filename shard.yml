@@ -1,0 +1,18 @@
+name: kamal-distributor
+version: 0.1.0
+
+targets:
+  kamal-distributor:
+    main: src/kamal_distributor.cr
+
+dependencies:
+  kemal:
+    github: kemalcr/kemal
+  db:
+    github: crystal-lang/crystal-db
+  sqlite3:
+    github: crystal-lang/crystal-sqlite3
+
+crystal: ">= 1.0.0"
+
+license: MIT
