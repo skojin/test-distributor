@@ -1,0 +1,24 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="turbo-prefetch" content="false">
+<script type="module" src="https://unpkg.com/@hotwired/turbo@8.0.12/dist/turbo.es2017-esm.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; width: fit-content; min-width: min(800px, 100%); margin: 2rem auto; padding: 0 1rem; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  th, td { text-align: left; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid #ddd; }
+  th:last-child, td:last-child { padding-right: 0; }
+  th { border-bottom: 2px solid #333; }
+  th.num, td.num { text-align: right; }
+  a { color: #0066cc; }
+  th a { color: inherit; text-decoration: none; }
+  th a:hover { text-decoration: underline; }
+  .flaky { color: #c00; }
+  a.filter { text-decoration: underline dashed; text-underline-offset: 3px; cursor: pointer; }
+  body[data-filter="flaky"] a.filter[data-filter="flaky"] { text-decoration-style: solid; }
+  body[data-filter="flaky"] .filterable:not(.flaky) { display: none; }
+  nav { margin-bottom: 1rem; }
+  nav a { margin-right: 1rem; }
+</style>
+<script>
+  function filterRows(el) { document.body.dataset.filter = el.dataset.filter }
+</script>

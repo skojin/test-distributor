@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <%= ECR.render("src/views/_head.ecr") %>
+  <title>Edit slice <%= index %>/<%= slice_total %> | Test Distributor</title>
+  <style>
+    textarea { width: 100%; min-height: 400px; font-family: monospace; font-size: 0.9rem; }
+    button { margin-top: 0.5rem; padding: 0.4rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Edit slice <%= index %>/<%= slice_total %> · <%= created_at %></h1>
+  <%= ECR.render("src/views/_nav.ecr") %>
+  <p><a href="/<%= name %>/<%= public_key %>/slices/<%= index %>">← back</a>
+  <%= " · edited at #{edited_at}" if edited_at %></p>
+  <form method="post" action="<%= env.request.path %>">
+    <input type="hidden" name="_method" value="PUT">
+    <textarea name="files"><%= files.join("\n") %></textarea>
+    <br>
+    <button type="submit">Save order</button>
+  </form>
+</body>
+</html>

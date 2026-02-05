@@ -1,0 +1,6 @@
+/lib/
+/bin/
+/.shards/
+/data/
+*.dwarf
+Justfile

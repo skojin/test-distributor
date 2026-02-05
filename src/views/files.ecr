@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <%= ECR.render("src/views/_head.ecr") %>
+  <title>Files | Test Distributor</title>
+</head>
+<body>
+  <h1>Files</h1>
+  <%= ECR.render("src/views/_nav.ecr") %>
+  <% flaky_count = all_files.count { |e| e[:flaky_attempt] > 0 } %>
+  <p>
+    <a class="filter" data-filter="" onclick="filterRows(this)"><%= all_files.size %> files</a><% if flaky_count > 0 %>
+    <a class="filter flaky" data-filter="flaky" onclick="filterRows(this)"><%= flaky_count %> flaky</a><% end %>
+    across <%= slice_count %> slices
+  </p>
+  <table>
+    <tr>
+      <th>Slice</th>
+      <th>File</th>
+      <th class="num">Timing</th>
+    </tr>
+    <% all_files.each do |entry| %>
+    <tr class="filterable<%= entry[:flaky_attempt] > 0 ? " flaky" : "" %>">
+      <td><a href="/<%= name %>/<%= public_key %>/slices/<%= entry[:slice_index] %>"><%= entry[:slice_index] %></a></td>
+      <td><%= entry[:file] %></td>
+      <td class="num"><%= timings[entry[:file]]? ? format_duration(timings[entry[:file]]) : "—" %></td>
+    </tr>
+    <% end %>
+  </table>
+</body>
+</html>

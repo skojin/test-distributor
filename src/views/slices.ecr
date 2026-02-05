@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <%= ECR.render("src/views/_head.ecr") %>
+  <title>Slices | Test Distributor</title>
+</head>
+<body>
+  <h1>Slices</h1>
+  <%= ECR.render("src/views/_nav.ecr") %>
+  <table>
+    <tr>
+      <th>Slice</th>
+      <th class="num"><a class="filter" data-filter="" onclick="filterRows(this)">Files</a></th>
+      <th class="num"><a class="filter flaky" data-filter="flaky" onclick="filterRows(this)">Flaky(<%= slices.sum { |s| s[:flaky_count] } %>)</a></th>
+      <th class="num">Estimated</th>
+      <th class="num">Actual</th>
+      <th class="num">Created</th>
+    </tr>
+    <% slices.each do |s| %>
+    <tr class="filterable<%= s[:flaky_count] > 0 ? " flaky" : "" %>">
+      <td><a href="/<%= name %>/<%= public_key %>/slices/<%= s[:index] %>"><%= s[:index] %></a></td>
+      <td class="num"><%= s[:file_count] %></td>
+      <td class="num"><%= s[:flaky_count] > 0 ? "<span class=\"flaky\">#{s[:flaky_count]}</span>" : "" %></td>
+      <td class="num"><%= format_duration(s[:estimated_ms]) %></td>
+      <td class="num"><%= s[:actual_ms] > 0 ? format_duration(s[:actual_ms]) : "—" %></td>
+      <td class="num"><%= s[:created_at] %></td>
+    </tr>
+    <% end %>
+  </table>
+</body>
+</html>

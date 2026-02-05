@@ -1,0 +1,22 @@
+services:
+  test-distributor:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - TD_PROJECTS=distributor:secret123
+
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    environment:
+      KEMAL_ENV: test
+      TD_PROJECTS: testapp:testkey
+      TD_DATA_DIR: /tmp/test-distributor
+    command: ["crystal", "spec"]

@@ -1,17 +1,20 @@
-name: kamal-distributor
+name: test-distributor
 version: 0.1.0
 
 targets:
-  kamal-distributor:
-    main: src/kamal_distributor.cr
+  test-distributor:
+    main: src/tests_distributor.cr
 
 dependencies:
   kemal:
     github: kemalcr/kemal
+    version: ~> 1.15
   db:
     github: crystal-lang/crystal-db
+    version: ~> 0.15
   sqlite3:
     github: crystal-lang/crystal-sqlite3
+    version: ~> 0.24
 
 crystal: ">= 1.0.0"
 

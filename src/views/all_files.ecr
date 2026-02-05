@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <%= ECR.render("src/views/_head.ecr") %>
+  <title>All time files | Test Distributor</title>
+</head>
+<body>
+  <h1>All time files</h1>
+  <%= ECR.render("src/views/_nav.ecr") %>
+  <% flaky_count = all_files.count { |e| e[:flaky_at] } %>
+  <p>
+    <a class="filter" data-filter="" onclick="filterRows(this)"><%= all_files.size %> files</a><% if flaky_count > 0 %>
+    <a class="filter flaky" data-filter="flaky" onclick="filterRows(this)"><%= flaky_count %> flaky</a><% end %>
+    · <a href="?csv" data-turbo="false" style="text-decoration: none">⬇</a>
+  </p>
+  <table>
+    <tr>
+      <th><%= sort_link("#", "timing", sort, "") %></th>
+      <th><%= sort_link("File", "name", sort, "▲") %></th>
+      <th class="num"><%= sort_link("Timing", "timing", sort, "▼") %></th>
+      <th class="num"><%= sort_link("Updated", "updated", sort, "▼") %></th>
+      <th class="num" title="Last flaky at"><%= sort_link("Flaky", "flaky", sort, "▼") %></th>
+      <th class="num" title="Flaky count"><%= sort_link("×", "flaky_count", sort, "▼") %></th>
+    </tr>
+    <% all_files.each_with_index do |entry, i| %>
+    <tr class="filterable<%= entry[:flaky_at] ? " flaky" : "" %>">
+      <td><%= i + 1 %></td>
+      <td><%= entry[:file] %></td>
+      <td class="num"><%= format_duration(entry[:duration_ms]) %></td>
+      <td class="num"><%= entry[:updated_at] %></td>
+      <td class="num"><% if entry[:flaky_at] %><a class="flaky" href="/<%= name %>/<%= public_key %>/flaky?<%= URI::Params.encode({file: entry[:file]}) %>"><%= entry[:flaky_at] %></a><% end %></td>
+      <td class="num"><%= entry[:flaky_count] > 0 ? entry[:flaky_count] : "" %></td>
+    </tr>
+    <% end %>
+  </table>
+</body>
+</html>

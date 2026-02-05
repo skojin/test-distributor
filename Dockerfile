@@ -1,25 +1,57 @@
-FROM crystallang/crystal:1.14-alpine AS builder
+# ---- base ----
+FROM crystallang/crystal:1.22-alpine AS base
+
+RUN apk add --no-cache sqlite-dev sqlite-static
 
 WORKDIR /app
 
 COPY shard.yml shard.lock* ./
-RUN shards install --production
 
+# ---- test (make docker-test) ----
+FROM base AS test
+
+RUN shards install
 COPY src/ src/
-RUN crystal build src/kamal_distributor.cr -o bin/server --release --static
+COPY spec/ spec/
+ENV KEMAL_ENV=test
+ENV TD_PROJECTS=testapp:testkey
+ENV TD_DATA_DIR=/tmp/test-distributor
+CMD ["crystal", "spec"]
 
-FROM alpine:3.19
+# ---- dev (make docker-run) ----
+FROM base AS dev
 
-RUN apk add --no-cache sqlite-libs
+RUN shards install --production
+COPY src/ src/
+RUN mkdir -p bin data
+RUN crystal build src/tests_distributor.cr -o bin/test-distributor
+
+ENV PORT=3000
+ENV TD_DATA_DIR=/app/data
+
+EXPOSE 3000
+
+CMD ["/app/bin/test-distributor"]
+
+# ---- builder ----
+FROM base AS builder
+
+RUN shards install --production
+COPY src/ src/
+RUN crystal build src/tests_distributor.cr -o test-distributor --release --static --no-debug
+
+# ---- production ----
+FROM alpine:3.25
 
 WORKDIR /app
-COPY --from=builder /app/bin/server /app/server
+COPY --from=builder /app/test-distributor /app/test-distributor
 
 RUN mkdir -p /app/data
 
 ENV PORT=3000
-ENV DATABASE_PATH=/app/data/distributor.db
+ENV TD_DATA_DIR=/app/data
+ENV KEMAL_ENV=production
 
 EXPOSE 3000
 
-CMD ["/app/server"]
+CMD ["/app/test-distributor"]

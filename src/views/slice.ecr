@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <%= ECR.render("src/views/_head.ecr") %>
+  <title>Slice <%= index %>/<%= slice_total %> | Test Distributor</title>
+</head>
+<body>
+  <h1>Slice <%= index %>/<%= slice_total %> · <%= created_at %></h1>
+  <%= ECR.render("src/views/_nav.ecr") %>
+  <p>
+    <a class="filter" data-filter="" onclick="filterRows(this)"><%= files.size %> files</a>
+    <% flaky_count = files.count { |f| f[:flaky_attempt] > 0 } %>
+    <% unless flaky_count == 0 %>
+      <a class="filter flaky" data-filter="flaky" onclick="filterRows(this)"><%= flaky_count %> flaky</a>
+    <% end %>
+     ·
+    estimated <%= format_duration(estimated_ms) %>
+    <% if completed_in_ms > 0 %> · actual <%= format_duration(completed_in_ms) %><% end %>
+    <% if runner_url %> · <a href="<%= runner_url %>">CI job</a><% end %>
+    <% if edit_allowed %> · <a href="/<%= name %>/<%= public_key %>/slices/<%= index %>/edit">Edit</a><% end %>
+  </p>
+
+  <table>
+    <tr>
+      <th>#</th>
+      <th>File  <a href="#" data-files="<%= files.map(&.[:path]).join(" ") %>" onclick="event.preventDefault();navigator.clipboard.writeText(this.dataset.files)" title="Copy files">&#128203;</a></th>
+      <th class="num">Estimated</th>
+      <th class="num">Actual</th>
+    </tr>
+    <% files.each_with_index do |f, i| %>
+    <tr class="filterable<%= f[:flaky_attempt] > 0 ? " flaky" : "" %>">
+      <td><%= i + 1 %></td>
+      <td>
+        <% if f[:flaky_attempt] > 0 %>
+          <%= f[:path] %> <span title="fail attempt #">#<%= f[:flaky_attempt] %></span>
+        <% else %>
+          <%= f[:path] %>
+        <% end %>
+      </td>
+      <td class="num"><%= f[:estimated_ms] > 0 ? format_duration(f[:estimated_ms]) : "—" %></td>
+      <td class="num"><%= f[:actual_ms] > 0 ? format_duration(f[:actual_ms]) : "—" %></td>
+    </tr>
+    <% end %>
+  </table>
+</body>
+</html>
