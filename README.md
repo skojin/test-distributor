@@ -52,6 +52,17 @@ curl http://localhost:3000/health
 
 The production image is a static binary on Alpine; data lives in `/app/data` (mount a volume).
 
+### Fly.io
+
+[`fly.toml`](fly.toml) runs the production image with a 1 GB volume for SQLite and gives you `https://<app>.fly.dev`. The machine stops when idle and starts on the next request.
+
+```bash
+fly launch --copy-config --no-deploy        # pick a unique app name
+fly volumes create data --size 1 --region iad
+fly secrets set TD_PROJECTS=myapp:$(openssl rand -hex 16)
+fly deploy --ha=false                       # exactly one machine
+```
+
 ### From source
 
 Requires Crystal >= 1.0 and SQLite.

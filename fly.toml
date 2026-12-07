@@ -1,0 +1,40 @@
+# Fly.io deployment. See README "Deploy to Fly.io".
+# App name must be globally unique: it becomes https://<app>.fly.dev
+
+app = "test-distributor"
+primary_region = "iad" # GitHub-hosted runners are mostly in the US
+
+[build]
+  dockerfile = "Dockerfile" # last stage = production (static binary on Alpine)
+
+[env]
+  PORT = "3000"
+  TD_DATA_DIR = "/app/data"
+  KEMAL_ENV = "production"
+  # TD_PROJECTS is a secret: fly secrets set TD_PROJECTS=name:api_key
+
+# SQLite lives on a volume. Run exactly one machine:
+# per-run locks are in-process, and a volume attaches to one machine.
+[mounts]
+  source = "data"
+  destination = "/app/data"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  # Stop when idle, start on the next request (static binary boots in about a second).
+  # For always-on: auto_stop_machines = "off", min_machines_running = 1
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

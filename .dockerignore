@@ -1,0 +1,9 @@
+.git
+.github
+.shards
+bin
+data
+lib
+*.dwarf
+*.db
+Justfile
