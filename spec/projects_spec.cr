@@ -28,4 +28,27 @@ describe Projects do
       ENV.delete("TD_DATA_DIR")
     end
   end
+
+  describe ".parse" do
+    it "parses name:key pairs, ignoring blanks" do
+      Projects.parse(" app1:key1, ,app2:k:2 ").should eq([{"app1", "key1"}, {"app2", "k:2"}])
+    end
+
+    it "raises on duplicate api key" do
+      expect_raises(ArgumentError, "projects 'app1' and 'app2' share the same api key") do
+        Projects.parse("app1:same,app2:same")
+      end
+    end
+
+    it "raises on duplicate project name" do
+      expect_raises(ArgumentError, "duplicate project name 'app1'") do
+        Projects.parse("app1:key1,app1:key2")
+      end
+    end
+
+    it "raises on entry without key" do
+      expect_raises(ArgumentError, "expected name:api_key") { Projects.parse("app1") }
+      expect_raises(ArgumentError, "expected name:api_key") { Projects.parse(":key1") }
+    end
+  end
 end

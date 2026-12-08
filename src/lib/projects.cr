@@ -12,17 +12,36 @@ module Projects
     dir = ENV.fetch("TD_DATA_DIR", "./data")
     Dir.mkdir_p(dir)
 
-    ENV.fetch("TD_PROJECTS", "").split(",").each do |entry|
-      entry = entry.strip
-      next if entry.empty?
-
-      name, key = entry.split(":", 2)
+    parse(ENV.fetch("TD_PROJECTS", "")).each do |name, key|
       db = DB.open("sqlite3://#{dir}/#{name}.db")
       Schema.init(db)
       project = Project.new(name: name, db: db)
       @@by_key[key] = project
       @@by_name[name] = project
     end
+  end
+
+  # Parses "name:key,name:key". Raises on malformed entries and on duplicate
+  # names or keys (a shared key would silently route one project into another's DB).
+  def self.parse(value : String) : Array({String, String})
+    entries = [] of {String, String}
+    value.split(",").each do |entry|
+      entry = entry.strip
+      next if entry.empty?
+
+      name, _, key = entry.partition(":")
+      raise ArgumentError.new("TD_PROJECTS: expected name:api_key, got '#{name}'") if name.empty? || key.empty?
+
+      if entries.any? { |n, _| n == name }
+        raise ArgumentError.new("TD_PROJECTS: duplicate project name '#{name}'")
+      end
+      if dup = entries.find { |_, k| k == key }
+        raise ArgumentError.new("TD_PROJECTS: projects '#{dup[0]}' and '#{name}' share the same api key")
+      end
+
+      entries << {name, key}
+    end
+    entries
   end
 
   def self.project(key : String) : Project
