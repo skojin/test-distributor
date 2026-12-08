@@ -6,6 +6,7 @@ Open-source, self-hosted alternative to [Knapsack](https://github.com/knapsackpr
 
 - **Always fresh timings**: unlike Knapsack, no report file to regenerate and commit; every CI run reports timings and the next run uses them.
 - **Flaky test detection**: re-run a failed CI job (same `run_id`), files whose result changes between attempts are marked flaky. The UI shows a flaky counter per file and links to the last flaky run.
+- **Web UI** timings, failed and flaky files.
 - **Self-hosted**: test file names and timings stay on your infrastructure.
 - **Free**: no per-seat or per-build pricing, MIT licensed.
 - **Small**: one static binary, one SQLite file per project, no external services.
@@ -28,7 +29,6 @@ Distribution:
 
 Extras:
 
-- **Web UI** per run: slices overview, files of one slice with a copy-paste rspec command, link to the CI job, all files with timings.
 - **Multi-tenancy**: several projects on one server, each with its own API key and SQLite DB.
 - **Retention**: old runs and stale timings are cleaned up in the background.
 - **Gzip** request bodies: the client can send `Content-Encoding: gzip`, which keeps large file lists fast from CI runners.
@@ -83,11 +83,11 @@ TD_PROJECTS=myapp:secret123 ./bin/test-distributor
 | `KEMAL_ENV` | `development` | Set `production` in production. |
 | `TD_RETENTION_DAYS` | `14` | Delete runs/slices older than N days. `0` = keep forever. |
 | `TD_RETENTION_TIMINGS_DAYS` | `365` | Delete file timings not updated for N days. `0` = keep forever. |
-| `TD_EDIT_ENABLED` | — | `1` enables the slice edit page (reorder files of a slice). |
+| `TD_EDIT_ENABLED` | — | `1` enables the slice edit page: reorder files of a slice. Useful for investigating order-dependent failures. |
 
 ## API
 
-All `/api/*` endpoints require `Authorization: Bearer <api_key>`. Request bodies are JSON, optionally gzip-compressed (`Content-Encoding: gzip`).
+All `/api/*` endpoints require `Authorization: Bearer <api_key>`. Request bodies are JSON. Gzip them (`Content-Encoding: gzip`): recommended for `/api/slice`, where the full file list is sent.
 
 ### `POST /api/slice`
 
@@ -137,14 +137,6 @@ No auth. Response: `{"status": "ok"}`
 ## Web UI
 
 Each run gets a random read-only `public_key`; links are returned as `slice_url` and printed by the client. No login, the key in the URL is the access token.
-
-```
-/:project/:public_key/slices          all slices of the run
-/:project/:public_key/slices/:index   files of one slice, copy button, CI job link
-/:project/:public_key/files           files of the run sorted by duration
-/:project/:public_key/files/all       all-time files with timings and flaky stats
-/:project/:public_key/flaky?file=...  redirect to the last flaky slice of a file
-```
 
 ## Development
 
